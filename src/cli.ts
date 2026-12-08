@@ -2,7 +2,11 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { formatInspectionMarkdown, inspectDlq } from './analyzers/inspector.js';
+import {
+  formatInspectionCsv,
+  formatInspectionMarkdown,
+  inspectDlq,
+} from './analyzers/inspector.js';
 import { formatReplayPlanMarkdown, planSafeReplay } from './analyzers/replay-planner.js';
 import {
   formatRetryStormMarkdown,
@@ -15,7 +19,7 @@ const VERSION = '0.1.0';
 const HELP_TEXT = `queue-dlq-inspector (v${VERSION}) — Broker-agnostic DLQ inspection, poison clustering, safe replay planner & retry-storm simulator
 
 Usage:
-  queue-dlq-inspector inspect <snapshot.json> [--format json|markdown]
+  queue-dlq-inspector inspect <snapshot.json> [--format json|markdown|csv]
   queue-dlq-inspector plan-replay <snapshot.json> [--rate 50] [--batch-size <N>] [--exclude-poison | --include-poison] [--format json|markdown]
   queue-dlq-inspector simulate --concurrency <N> --error-rate <0..1> --retries <K> --strategy <fixed|exponential-jitter|circuit-breaker> [--seed 42] [--format json|markdown]
   queue-dlq-inspector --help | --version
@@ -125,9 +129,9 @@ function parseCliArgs(args: string[]): ParsedArgs {
             flagName,
           );
           i = nextIndex;
-          if (value !== 'json' && value !== 'markdown') {
+          if (value !== 'json' && value !== 'markdown' && value !== 'csv') {
             throw new Error(
-              `Invalid --format value "${value}". Expected "json" or "markdown".`,
+              `Invalid --format value "${value}". Expected "json", "markdown", or "csv".`,
             );
           }
           parsed.format = value;
@@ -284,17 +288,22 @@ export function runCli(argv: string[], ioOverrides: Partial<CliIo> = {}): number
         }
         const snapshot = loadJsonSnapshot(targetPath, io);
         const report = inspectDlq(snapshot);
-        io.stdout(
+        const output =
           parsed.format === 'json'
             ? JSON.stringify(report, null, 2)
-            : formatInspectionMarkdown(report),
-        );
+            : parsed.format === 'csv'
+              ? formatInspectionCsv(report)
+              : formatInspectionMarkdown(report);
+        io.stdout(output);
         return 0;
       }
 
       case 'plan-replay': {
         if (!targetPath) {
           throw new Error('plan-replay requires a <snapshot.json> path.');
+        }
+        if (parsed.format === 'csv') {
+          throw new Error('CSV format is only supported for the "inspect" command.');
         }
         const snapshot = loadJsonSnapshot(targetPath, io);
         const plan = planSafeReplay(snapshot, {
@@ -312,6 +321,9 @@ export function runCli(argv: string[], ioOverrides: Partial<CliIo> = {}): number
       }
 
       case 'simulate': {
+        if (parsed.format === 'csv') {
+          throw new Error('CSV format is only supported for the "inspect" command.');
+        }
         if (
           parsed.concurrency === undefined ||
           parsed.errorRate === undefined ||

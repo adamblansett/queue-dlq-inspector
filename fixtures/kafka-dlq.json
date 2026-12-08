@@ -1,0 +1,96 @@
+{
+  "topic": "orders.DLT",
+  "capturedAt": "2026-06-01T12:00:00.000Z",
+  "records": [
+    {
+      "topic": "orders.DLT",
+      "partition": 0,
+      "offset": 1041,
+      "timestamp": 1780314900000,
+      "key": "ord_1001",
+      "value": "{\"type\":\"OrderCreated\",\"orderId\":\"ord_1001\",\"amount\":4900}",
+      "headers": {
+        "kafka_dlt-original-topic": "orders.events",
+        "kafka_dlt-exception-fqcn": "com.acme.orders.ValidationException",
+        "kafka_dlt-exception-message": "ValidationError: missing required field customer_id, order 550e8400-e29b-41d4-a716-446655440001 at 2026-06-01T11:55:00Z",
+        "x-delivery-attempts": 6
+      }
+    },
+    {
+      "topic": "orders.DLT",
+      "partition": 0,
+      "offset": 1042,
+      "timestamp": 1780314600000,
+      "key": "ord_1002",
+      "value": "{\"type\":\"OrderCreated\",\"orderId\":\"ord_1002\",\"amount\":8200}",
+      "headers": {
+        "kafka_dlt-original-topic": "orders.events",
+        "kafka_dlt-exception-fqcn": "com.acme.orders.ValidationException",
+        "kafka_dlt-exception-message": "ValidationError: missing required field customer_id, order 550e8400-e29b-41d4-a716-446655440002 at 2026-06-01T11:50:00Z",
+        "x-delivery-attempts": 5
+      }
+    },
+    {
+      "topic": "orders.DLT",
+      "partition": 1,
+      "offset": 215,
+      "timestamp": 1780311600000,
+      "key": "ord_1003",
+      "value": "{\"type\":\"OrderCreated\", broken_json",
+      "headers": {
+        "kafka_dlt-original-topic": "orders.events",
+        "kafka_dlt-exception-fqcn": "org.apache.kafka.common.errors.SerializationException",
+        "kafka_dlt-exception-message": "SyntaxError: Unexpected token b in JSON at position 24",
+        "x-message-type": "OrderCreated",
+        "x-delivery-attempts": 3
+      }
+    },
+    {
+      "topic": "orders.DLT",
+      "partition": 1,
+      "offset": 216,
+      "timestamp": 1780315080000,
+      "key": "ord_1004",
+      "payload": {
+        "type": "OrderCreated",
+        "orderId": "ord_1004",
+        "customerId": "vip-99"
+      },
+      "headers": {
+        "x-original-topic": "orders.events",
+        "x-exception-message": "HTTP 404 Not Found: customer \"vip-99\" does not exist",
+        "x-delivery-attempts": 3
+      }
+    },
+    {
+      "topic": "orders.DLT",
+      "partition": 2,
+      "offset": 88,
+      "timestamp": 1780313400000,
+      "key": "ord_3001",
+      "value": {
+        "type": "InventoryReserve",
+        "orderId": "ord_3001",
+        "sku": "sku_10"
+      },
+      "headers": {
+        "x-original-topic": "orders.events",
+        "x-exception-message": "Upstream 503 Service Unavailable from inventory-svc",
+        "x-delivery-attempts": 2
+      }
+    },
+    {
+      "topic": "orders.DLT",
+      "partition": 2,
+      "offset": 89,
+      "timestamp": 1780220000000,
+      "key": "ord_3001",
+      "value": "{\"sku\":\"sku_10\",\"orderId\":\"ord_3001\",\"type\":\"InventoryReserve\"}",
+      "headers": {
+        "x-original-topic": "orders.events",
+        "x-exception-message": "Upstream 503 Service Unavailable from inventory-svc",
+        "x-delivery-attempts": 2
+      }
+    }
+  ]
+}

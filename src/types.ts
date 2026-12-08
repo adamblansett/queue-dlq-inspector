@@ -1,4 +1,4 @@
-export type BrokerType = 'sqs' | 'rabbitmq' | 'redis-streams';
+export type BrokerType = 'sqs' | 'rabbitmq' | 'redis-streams' | 'kafka';
 
 export interface DlqMessage {
   id: string;
@@ -141,7 +141,7 @@ export interface RetryStormResult {
   duplicateDeliveriesWithoutIdempotency: number;
 }
 
-export type OutputFormat = 'json' | 'markdown';
+export type OutputFormat = 'json' | 'markdown' | 'csv';
 
 export interface CliIo {
   stdout: (text: string) => void;

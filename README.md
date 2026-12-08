@@ -1,6 +1,6 @@
 # `@adamblansett/queue-dlq-inspector`
 
-Zero-dependency CLI and TypeScript library for inspecting dead-letter queue (DLQ) snapshots from **AWS SQS**, **RabbitMQ**, and **Redis Streams**, clustering deterministic poison messages, generating rate-capped safe replay plans, and simulating retry-storm amplification.
+Zero-dependency CLI and TypeScript library for inspecting dead-letter queue (DLQ) snapshots from **AWS SQS**, **RabbitMQ**, **Redis Streams**, and **Apache Kafka (DLT)**, clustering deterministic poison messages, generating rate-capped safe replay plans, and simulating retry-storm amplification.
 
 ---
 
@@ -13,8 +13,9 @@ npm install -g @adamblansett/queue-dlq-inspector
 Or run directly with `npx`:
 
 ```bash
-# 1. Inspect an SQS, RabbitMQ, or Redis Streams DLQ snapshot
+# 1. Inspect an SQS, RabbitMQ, Redis Streams, or Apache Kafka DLT snapshot
 npx @adamblansett/queue-dlq-inspector inspect fixtures/sqs-dlq.json --format markdown
+npx @adamblansett/queue-dlq-inspector inspect fixtures/kafka-dlq.json --format csv
 
 # 2. Build a rate-capped, poison-excluding, deduplicated replay plan
 npx @adamblansett/queue-dlq-inspector plan-replay fixtures/sqs-dlq.json --rate 50 --exclude-poison --format json
@@ -35,7 +36,12 @@ Normalizes broker-specific DLQ exports into canonical `DlqMessage` records, stri
 queue-dlq-inspector inspect fixtures/sqs-dlq.json --format json
 queue-dlq-inspector inspect fixtures/rabbitmq-dlq.json --format markdown
 queue-dlq-inspector inspect fixtures/redis-streams-dlq.json --format json
+queue-dlq-inspector inspect fixtures/kafka-dlq.json --format csv
 ```
+
+Supported Kafka Dead Letter Topic (DLT) fields include `records` / `messages` arrays with `topic`, `partition`, `offset`, `timestamp`, `value` / `payload`, and headers such as `kafka_dlt-exception-message`, `kafka_dlt-exception-fqcn`, `kafka_dlt-original-topic`, `x-exception-message`, `x-original-topic`, and `x-delivery-attempts`.
+
+Use `--format csv` with `inspect` to export an RFC-4180 CSV table of error signature clusters suitable for spreadsheets or incident tickets.
 
 ### `plan-replay`
 
@@ -64,6 +70,7 @@ Outputs `amplificationFactor`, `peakQueueDepth`, `totalAttempts`, `succeededJobs
 
 ```ts
 import {
+  formatInspectionCsv,
   inspectDlq,
   parseDlqSnapshot,
   planSafeReplay,
@@ -72,6 +79,7 @@ import {
 
 const normalized = parseDlqSnapshot(rawBrokerJson);
 const report = inspectDlq(normalized);
+const csvReport = formatInspectionCsv(report);
 const replayPlan = planSafeReplay(normalized, {
   ratePerSec: 50,
   excludePoison: true,

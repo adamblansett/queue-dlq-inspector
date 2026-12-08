@@ -21,10 +21,12 @@ export type {
 
 export {
   detectBroker,
+  isKafkaSnapshot,
   isRabbitMqSnapshot,
   isRedisStreamsSnapshot,
   isSqsSnapshot,
   parseDlqSnapshot,
+  parseKafkaSnapshot,
   parseRabbitMqSnapshot,
   parseRedisStreamsSnapshot,
   parseSqsSnapshot,
@@ -37,6 +39,7 @@ export {
 
 export {
   classifyPoisonMessage,
+  formatInspectionCsv,
   formatInspectionMarkdown,
   inspectDlq,
 } from './analyzers/inspector.js';

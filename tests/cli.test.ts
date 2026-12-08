@@ -112,4 +112,54 @@ describe('queue-dlq-inspector CLI', () => {
     expect(runCli(['simulate', '--concurrency', '10'], errorIo.io)).toBe(1);
     expect(errorIo.stderrLines.join('\n')).toContain('Error:');
   });
+
+  it('runs inspect command on Kafka fixture with --format csv and valid RFC-4180 output', () => {
+    const { stdoutLines, stderrLines, io } = createMemoryIo();
+    const code = runCli(
+      ['inspect', 'fixtures/kafka-dlq.json', '--format', 'csv'],
+      io,
+    );
+
+    expect(code).toBe(0);
+    expect(stderrLines).toEqual([]);
+    const csv = stdoutLines.join('\n');
+    const lines = csv.split('\n');
+    expect(lines[0]).toBe(
+      'broker,queue,signature_hash,message_type,count,poison_count,is_poison_cluster,reasons,max_delivery_count,avg_age_seconds,signature,sample_error_message',
+    );
+    expect(lines).toHaveLength(5);
+    expect(csv).toContain('kafka,orders.DLT,');
+    expect(csv).toContain('"ValidationException: ValidationError: missing required field customer_id,');
+    expect(csv).toContain('""vip-99""');
+  });
+
+  it('runs inspect command on Kafka fixture with --format json', () => {
+    const { stdoutLines, stderrLines, io } = createMemoryIo();
+    const code = runCli(
+      ['inspect', 'fixtures/kafka-dlq.json', '--format', 'json'],
+      io,
+    );
+
+    expect(code).toBe(0);
+    expect(stderrLines).toEqual([]);
+    const report = JSON.parse(stdoutLines.join('\n')) as DlqInspectionReport;
+    expect(report.broker).toBe('kafka');
+    expect(report.queue).toBe('orders.DLT');
+    expect(report.totalMessages).toBe(6);
+    expect(report.clusters).toHaveLength(4);
+  });
+
+  it('rejects unsupported --format csv on plan-replay and invalid --format flags', () => {
+    const replayCsvIo = createMemoryIo();
+    expect(
+      runCli(['plan-replay', 'fixtures/kafka-dlq.json', '--format', 'csv'], replayCsvIo.io),
+    ).toBe(1);
+    expect(replayCsvIo.stderrLines.join('\n')).toContain('CSV format is only supported');
+
+    const badFormatIo = createMemoryIo();
+    expect(
+      runCli(['inspect', 'fixtures/kafka-dlq.json', '--format', 'xml'], badFormatIo.io),
+    ).toBe(1);
+    expect(badFormatIo.stderrLines.join('\n')).toContain('Invalid --format value');
+  });
 });

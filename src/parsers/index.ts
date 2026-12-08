@@ -4,6 +4,7 @@ import type {
   NormalizedDlqSnapshot,
   ParseOptions,
 } from '../types.js';
+import { isKafkaSnapshot, parseKafkaSnapshot } from './kafka.js';
 import { isRabbitMqSnapshot, parseRabbitMqSnapshot } from './rabbitmq.js';
 import {
   isRedisStreamsSnapshot,
@@ -20,7 +21,8 @@ function isNormalizedMessage(value: unknown): value is DlqMessage {
     typeof value.id === 'string' &&
     (value.broker === 'sqs' ||
       value.broker === 'rabbitmq' ||
-      value.broker === 'redis-streams') &&
+      value.broker === 'redis-streams' ||
+      value.broker === 'kafka') &&
     typeof value.errorMessage === 'string' &&
     typeof value.deliveryCount === 'number'
   );
@@ -33,7 +35,12 @@ function isAlreadyNormalizedSnapshot(
     return false;
   }
   const broker = snapshot.broker;
-  if (broker !== 'sqs' && broker !== 'rabbitmq' && broker !== 'redis-streams') {
+  if (
+    broker !== 'sqs' &&
+    broker !== 'rabbitmq' &&
+    broker !== 'redis-streams' &&
+    broker !== 'kafka'
+  ) {
     return false;
   }
   if (snapshot.messages.length === 0) {
@@ -76,9 +83,17 @@ export function detectBroker(snapshot: unknown): BrokerType | undefined {
   if (isRabbitMqSnapshot(snapshot)) {
     return 'rabbitmq';
   }
+  if (isKafkaSnapshot(snapshot)) {
+    return 'kafka';
+  }
   if (isRecord(snapshot)) {
     const raw = asString(snapshot.broker)?.toLowerCase();
-    if (raw === 'sqs' || raw === 'rabbitmq' || raw === 'redis-streams') {
+    if (
+      raw === 'sqs' ||
+      raw === 'rabbitmq' ||
+      raw === 'redis-streams' ||
+      raw === 'kafka'
+    ) {
       return raw;
     }
   }
@@ -101,17 +116,21 @@ export function parseDlqSnapshot(
       return parseRabbitMqSnapshot(snapshot, options);
     case 'redis-streams':
       return parseRedisStreamsSnapshot(snapshot, options);
+    case 'kafka':
+      return parseKafkaSnapshot(snapshot, options);
     default:
       throw new Error(
-        'Unable to detect DLQ broker format. Expected AWS SQS ("Messages"), RabbitMQ ("x-death" / "properties"), or Redis Streams ("XPENDING" / "XCLAIM" entries).',
+        'Unable to detect DLQ broker format. Expected AWS SQS ("Messages"), RabbitMQ ("x-death" / "properties"), Redis Streams ("XPENDING" / "XCLAIM" entries), or Apache Kafka ("records" / "topic" / "kafka_dlt-*" headers).',
       );
   }
 }
 
 export {
+  isKafkaSnapshot,
   isRabbitMqSnapshot,
   isRedisStreamsSnapshot,
   isSqsSnapshot,
+  parseKafkaSnapshot,
   parseRabbitMqSnapshot,
   parseRedisStreamsSnapshot,
   parseSqsSnapshot,

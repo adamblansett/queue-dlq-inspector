@@ -3,10 +3,51 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   classifyPoisonMessage,
+  formatInspectionCsv,
   inspectDlq,
   normalizeErrorSignature,
   planSafeReplay,
 } from '../src/index.js';
+
+function parseCsvRows(csv: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < csv.length; i += 1) {
+    const ch = csv[i];
+    if (inQuotes) {
+      if (ch === '"' && csv[i + 1] === '"') {
+        cell += '"';
+        i += 1;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (ch === '\n') {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else if (ch !== '\r') {
+      cell += ch;
+    }
+  }
+
+  row.push(cell);
+  rows.push(row);
+  return rows;
+}
 
 function loadFixture(name: string): unknown {
   const path = resolve(process.cwd(), 'fixtures', name);
@@ -122,5 +163,79 @@ describe('DLQ inspection and safe replay planner', () => {
     expect(plan.replayableIds).toEqual([]);
     expect(plan.batches).toEqual([]);
     expect(plan.estimatedDurationSeconds).toBe(0);
+  });
+
+  it('inspects Kafka DLT fixture and quarantines poison while deduplicating transient retries', () => {
+    const report = inspectDlq(loadFixture('kafka-dlq.json'));
+    expect(report.broker).toBe('kafka');
+    expect(report.queue).toBe('orders.DLT');
+    expect(report.totalMessages).toBe(6);
+    expect(report.poisonMessageCount).toBe(4);
+    expect(report.transientMessageCount).toBe(2);
+
+    const plan = planSafeReplay(loadFixture('kafka-dlq.json'), { ratePerSec: 20 });
+    expect(plan.quarantinedIds).toEqual([
+      'orders.DLT-0-1041',
+      'orders.DLT-0-1042',
+      'orders.DLT-1-215',
+      'orders.DLT-1-216',
+    ]);
+    expect(plan.dedupedIds).toEqual(['orders.DLT-2-89']);
+    expect(plan.replayableIds).toEqual(['orders.DLT-2-88']);
+  });
+
+  it('exports RFC-4180 CSV with proper escaping for commas, quotes, and newlines', () => {
+    const synthetic = {
+      broker: 'kafka' as const,
+      queue: 'csv-test.DLT',
+      messages: [
+        {
+          id: 'k-1',
+          broker: 'kafka' as const,
+          queue: 'csv-test.DLT',
+          messageType: 'Order,Event',
+          errorMessage: 'ValidationError: bad "payload",\nline two',
+          deliveryCount: 5,
+          ageSeconds: 45,
+          payload: null,
+        },
+      ],
+    };
+
+    const report = inspectDlq(synthetic);
+    const csv = formatInspectionCsv(report);
+    expect(csv).toContain('"Order,Event"');
+    expect(csv).toContain('"ValidationError: bad ""payload"",\nline two"');
+
+    const rows = parseCsvRows(csv);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toEqual([
+      'broker',
+      'queue',
+      'signature_hash',
+      'message_type',
+      'count',
+      'poison_count',
+      'is_poison_cluster',
+      'reasons',
+      'max_delivery_count',
+      'avg_age_seconds',
+      'signature',
+      'sample_error_message',
+    ]);
+    expect(rows[1]?.[0]).toBe('kafka');
+    expect(rows[1]?.[1]).toBe('csv-test.DLT');
+    expect(rows[1]?.[3]).toBe('Order,Event');
+    expect(rows[1]?.[7]).toBe('deterministic-error-pattern;high-delivery-count');
+    expect(rows[1]?.[11]).toBe('ValidationError: bad "payload",\nline two');
+  });
+
+  it('outputs only the CSV header row when inspection report has zero clusters', () => {
+    const emptyReport = inspectDlq({ broker: 'kafka', topic: 'empty.DLT', records: [] });
+    const csv = formatInspectionCsv(emptyReport);
+    const rows = parseCsvRows(csv);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.[0]).toBe('broker');
+    expect(rows[0]?.[11]).toBe('sample_error_message');
   });
 });

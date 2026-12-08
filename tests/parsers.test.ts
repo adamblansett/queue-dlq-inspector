@@ -3,7 +3,9 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   detectBroker,
+  isKafkaSnapshot,
   parseDlqSnapshot,
+  parseKafkaSnapshot,
   parseRabbitMqSnapshot,
   parseRedisStreamsSnapshot,
   parseSqsSnapshot,
@@ -74,14 +76,83 @@ describe('broker DLQ parsers', () => {
     expect(snapshot.messages[2]?.ageSeconds).toBe(95200);
   });
 
+  it('parses Apache Kafka DLT records with kafka_dlt-* and x-* headers', () => {
+    const raw = loadFixture('kafka-dlq.json');
+    expect(isKafkaSnapshot(raw)).toBe(true);
+    expect(detectBroker(raw)).toBe('kafka');
+
+    const snapshot = parseKafkaSnapshot(raw);
+    expect(snapshot.broker).toBe('kafka');
+    expect(snapshot.queue).toBe('orders.DLT');
+    expect(snapshot.messages).toHaveLength(6);
+
+    const first = snapshot.messages[0];
+    expect(first?.id).toBe('orders.DLT-0-1041');
+    expect(first?.messageType).toBe('OrderCreated');
+    expect(first?.deliveryCount).toBe(6);
+    expect(first?.ageSeconds).toBe(300);
+    expect(first?.errorMessage).toContain('ValidationException:');
+    expect(first?.errorMessage).toContain('missing required field customer_id');
+
+    const malformed = snapshot.messages[2];
+    expect(malformed?.id).toBe('orders.DLT-1-215');
+    expect(typeof malformed?.payload).toBe('string');
+    expect(malformed?.errorMessage).toContain('SerializationException:');
+  });
+
+  it('parses Kafka array snapshots, tuple/object header arrays, and normalized Kafka snapshots', () => {
+    const arraySnapshot = [
+      {
+        topic: 'payments.DLT',
+        partition: 2,
+        offset: 77,
+        timestamp: 1780314900000,
+        value: '{"event":"ChargeFailed","paymentId":"pay_1"}',
+        headers: [
+          { key: 'x-original-topic', value: 'payments.events' },
+          { key: 'x-exception-message', value: 'HTTP 422 Unprocessable Entity' },
+          { key: 'x-delivery-attempts', value: '4' },
+        ],
+      },
+    ];
+
+    expect(detectBroker(arraySnapshot)).toBe('kafka');
+    const parsed = parseDlqSnapshot(arraySnapshot, {
+      nowMs: 1780315200000,
+    });
+    expect(parsed.broker).toBe('kafka');
+    expect(parsed.queue).toBe('payments.DLT');
+    expect(parsed.messages[0]).toMatchObject({
+      id: 'payments.DLT-2-77',
+      messageType: 'ChargeFailed',
+      errorMessage: 'HTTP 422 Unprocessable Entity',
+      deliveryCount: 4,
+      ageSeconds: 300,
+    });
+
+    const reNormalized = parseDlqSnapshot(parsed);
+    expect(reNormalized).toEqual(parsed);
+  });
+
+  it('throws on invalid Kafka snapshot inputs', () => {
+    expect(() => parseKafkaSnapshot({ topic: 'orders.DLT' })).toThrow(
+      /Invalid Kafka DLQ snapshot/,
+    );
+    expect(() => parseKafkaSnapshot('not-an-object')).toThrow(
+      /Invalid Kafka DLQ snapshot/,
+    );
+  });
+
   it('auto-detects broker format via parseDlqSnapshot and rejects unknown shapes', () => {
     const sqs = parseDlqSnapshot(loadFixture('sqs-dlq.json'));
     const rmq = parseDlqSnapshot(loadFixture('rabbitmq-dlq.json'));
     const redis = parseDlqSnapshot(loadFixture('redis-streams-dlq.json'));
+    const kafka = parseDlqSnapshot(loadFixture('kafka-dlq.json'));
 
     expect(sqs.broker).toBe('sqs');
     expect(rmq.broker).toBe('rabbitmq');
     expect(redis.broker).toBe('redis-streams');
+    expect(kafka.broker).toBe('kafka');
 
     expect(() => parseDlqSnapshot({ unknown: true })).toThrow(
       /Unable to detect DLQ broker format/,

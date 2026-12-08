@@ -254,3 +254,53 @@ export function formatInspectionMarkdown(report: DlqInspectionReport): string {
 
   return lines.join('\n');
 }
+
+function escapeCsvCell(value: string | number | boolean): string {
+  const str = String(value);
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+export function formatInspectionCsv(report: DlqInspectionReport): string {
+  const headers = [
+    'broker',
+    'queue',
+    'signature_hash',
+    'message_type',
+    'count',
+    'poison_count',
+    'is_poison_cluster',
+    'reasons',
+    'max_delivery_count',
+    'avg_age_seconds',
+    'signature',
+    'sample_error_message',
+  ];
+
+  const rows: string[] = [headers.join(',')];
+
+  for (const cluster of report.clusters) {
+    rows.push(
+      [
+        report.broker,
+        report.queue,
+        cluster.signatureHash,
+        cluster.messageType,
+        cluster.count,
+        cluster.poisonCount,
+        cluster.isPoisonCluster,
+        cluster.reasons.join(';'),
+        cluster.maxDeliveryCount,
+        cluster.avgAgeSeconds,
+        cluster.signature,
+        cluster.sampleErrorMessage,
+      ]
+        .map(escapeCsvCell)
+        .join(','),
+    );
+  }
+
+  return rows.join('\n');
+}
