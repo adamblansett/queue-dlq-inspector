@@ -1,0 +1,108 @@
+{
+  "queueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/orders-dlq",
+  "capturedAt": "2026-06-01T12:00:00.000Z",
+  "Messages": [
+    {
+      "MessageId": "sqs-msg-001",
+      "Body": "{\"type\":\"OrderCreated\",\"orderId\":\"ord_1001\",\"amount\":4900}",
+      "Attributes": {
+        "ApproximateReceiveCount": "6",
+        "SentTimestamp": "1780314900000"
+      },
+      "MessageAttributes": {
+        "errorMessage": {
+          "DataType": "String",
+          "StringValue": "ValidationError: missing required field customer_id for order 550e8400-e29b-41d4-a716-446655440001 at 2026-06-01T11:55:00Z"
+        }
+      }
+    },
+    {
+      "MessageId": "sqs-msg-002",
+      "Body": "{\"type\":\"OrderCreated\",\"orderId\":\"ord_1002\",\"amount\":8200}",
+      "Attributes": {
+        "ApproximateReceiveCount": "5",
+        "SentTimestamp": "1780314600000"
+      },
+      "MessageAttributes": {
+        "errorMessage": {
+          "DataType": "String",
+          "StringValue": "ValidationError: missing required field customer_id for order 550e8400-e29b-41d4-a716-446655440002 at 2026-06-01T11:50:00Z"
+        }
+      }
+    },
+    {
+      "MessageId": "sqs-msg-003",
+      "Body": "{\"type\":\"OrderCreated\",\"orderId\":\"ord_1003\",\"amount\":1500}",
+      "Attributes": {
+        "ApproximateReceiveCount": "3",
+        "SentTimestamp": "1780315080000"
+      },
+      "MessageAttributes": {
+        "errorMessage": {
+          "DataType": "String",
+          "StringValue": "HTTP 404 Not Found: merchant #994120 does not exist"
+        }
+      }
+    },
+    {
+      "MessageId": "sqs-msg-004",
+      "Body": "{\"type\":\"OrderCreated\", broken_json",
+      "Attributes": {
+        "ApproximateReceiveCount": "4",
+        "SentTimestamp": "1780311600000"
+      },
+      "MessageAttributes": {
+        "messageType": {
+          "DataType": "String",
+          "StringValue": "OrderCreated"
+        },
+        "errorMessage": {
+          "DataType": "String",
+          "StringValue": "SyntaxError: Unexpected token b in JSON at position 24"
+        }
+      }
+    },
+    {
+      "MessageId": "sqs-msg-005",
+      "Body": "{\"type\":\"PaymentCapture\",\"orderId\":\"ord_2001\",\"currency\":\"USD\"}",
+      "Attributes": {
+        "ApproximateReceiveCount": "2",
+        "SentTimestamp": "1780313400000"
+      },
+      "MessageAttributes": {
+        "errorMessage": {
+          "DataType": "String",
+          "StringValue": "Upstream 503 Service Unavailable from stripe-gateway"
+        }
+      }
+    },
+    {
+      "MessageId": "sqs-msg-006",
+      "Body": "{\"currency\":\"USD\",\"orderId\":\"ord_2001\",\"type\":\"PaymentCapture\"}",
+      "Attributes": {
+        "ApproximateReceiveCount": "2",
+        "SentTimestamp": "1780313300000"
+      },
+      "MessageAttributes": {
+        "errorMessage": {
+          "DataType": "String",
+          "StringValue": "Upstream 503 Service Unavailable from stripe-gateway"
+        }
+      }
+    },
+    {
+      "MessageId": "sqs-msg-007",
+      "Body": "{\"type\":\"ReceiptEmail\",\"orderId\":\"ord_2009\",\"recipient\":\"buyer@example.com\"}",
+      "Attributes": {
+        "ApproximateReceiveCount": "2",
+        "SentTimestamp": "1780200000000"
+      },
+      "MessageAttributes": {
+        "errorMessage": {
+          "DataType": "String",
+          "StringValue": "SMTP socket ETIMEDOUT connecting to 10.24.8.15:587"
+        }
+      }
+    }
+  ]
+}

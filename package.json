@@ -1,0 +1,64 @@
+{
+  "name": "@adamblansett/queue-dlq-inspector",
+  "version": "0.1.0",
+  "description": "Zero-dependency CLI and TypeScript library for inspecting AWS SQS, RabbitMQ, and Redis Streams dead-letter queues, clustering poison messages, planning rate-capped safe replays, and simulating retry storms.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Adam Blansett",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adamblansett/queue-dlq-inspector.git"
+  },
+  "homepage": "https://github.com/adamblansett/queue-dlq-inspector#readme",
+  "bugs": {
+    "url": "https://github.com/adamblansett/queue-dlq-inspector/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "sideEffects": false,
+  "bin": {
+    "queue-dlq-inspector": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "fixtures",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests",
+    "test": "vitest run",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm run build && npm test"
+  },
+  "keywords": [
+    "dlq",
+    "dead-letter-queue",
+    "sqs",
+    "rabbitmq",
+    "redis-streams",
+    "poison-message",
+    "retry-storm",
+    "circuit-breaker",
+    "queue",
+    "cli"
+  ],
+  "dependencies": {},
+  "devDependencies": {
+    "@eslint/js": "^9.24.0",
+    "@types/node": "^22.14.0",
+    "eslint": "^9.24.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.29.0",
+    "vitest": "^3.1.1"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "stream": "webhook:deliveries:dlq",
+  "group": "webhook-workers",
+  "capturedAt": "2026-06-01T12:00:00.000Z",
+  "entries": [
+    {
+      "id": "1780314900000-0",
+      "consumer": "worker-1",
+      "idleMs": 300000,
+      "deliveryCount": 5,
+      "fields": {
+        "messageType": "WebhookDelivery",
+        "errorMessage": "HTTP 422 Unprocessable Entity from https://hooks.example.com/events",
+        "payload": "{\"eventId\":\"evt_9001\",\"target\":\"https://hooks.example.com/events\"}"
+      }
+    },
+    {
+      "id": "1780315080000-0",
+      "consumer": "worker-2",
+      "idleMs": 120000,
+      "deliveryCount": 2,
+      "fields": {
+        "messageType": "WebhookDelivery",
+        "errorMessage": "HTTP 429 Too Many Requests from partner-api",
+        "payload": "{\"eventId\":\"evt_9002\",\"target\":\"https://api.partner.test/hook\"}"
+      }
+    },
+    [
+      "1780220000000-0",
+      "worker-3",
+      95200000,
+      3,
+      {
+        "messageType": "WebhookDelivery",
+        "errorMessage": "HTTP 502 Bad Gateway while posting event evt_9003",
+        "payload": {
+          "eventId": "evt_9003",
+          "target": "https://api.partner.test/hook"
+        }
+      }
+    ]
+  ]
+}

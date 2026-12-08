@@ -1,0 +1,91 @@
+{
+  "broker": "rabbitmq",
+  "queue": "billing-events-dlq",
+  "capturedAt": "2026-06-01T12:00:00.000Z",
+  "messages": [
+    {
+      "routing_key": "invoice.finalize",
+      "redelivered": true,
+      "payload": "{\"invoiceId\":\"inv_44120\",\"tenant\":\"acme\"}",
+      "properties": {
+        "message_id": "rmq-001",
+        "type": "InvoiceFinalizeJob",
+        "timestamp": 1780314000,
+        "headers": {
+          "x-exception-message": "ModelNotFoundException: Invoice #44120 does not exist",
+          "x-death": [
+            {
+              "count": 4,
+              "reason": "rejected",
+              "queue": "billing-events",
+              "time": 1780314000
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routing_key": "invoice.finalize",
+      "redelivered": true,
+      "payload": "{\"invoiceId\":\"inv_44121\",\"tenant\":\"globex\"}",
+      "properties": {
+        "message_id": "rmq-002",
+        "type": "InvoiceFinalizeJob",
+        "timestamp": 1780313000,
+        "headers": {
+          "x-exception-message": "ModelNotFoundException: Invoice #44121 does not exist",
+          "x-death": [
+            {
+              "count": 6,
+              "reason": "rejected",
+              "queue": "billing-events",
+              "time": 1780313000
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routing_key": "ledger.sync",
+      "redelivered": true,
+      "payload": "{\"ledgerBatch\":\"batch-9\",\"entries\":12}",
+      "properties": {
+        "message_id": "rmq-003",
+        "type": "LedgerSyncJob",
+        "timestamp": 1780315020,
+        "headers": {
+          "x-exception-message": "Connection reset by peer 172.16.0.14:5432",
+          "x-death": [
+            {
+              "count": 2,
+              "reason": "expired",
+              "queue": "billing-events",
+              "time": 1780315020
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routing_key": "ledger.sync",
+      "redelivered": true,
+      "payload": "{\"entries\":12,\"ledgerBatch\":\"batch-9\"}",
+      "properties": {
+        "message_id": "rmq-004",
+        "type": "LedgerSyncJob",
+        "timestamp": 1780315000,
+        "headers": {
+          "x-exception-message": "Connection reset by peer 172.16.0.19:5432",
+          "x-death": [
+            {
+              "count": 2,
+              "reason": "expired",
+              "queue": "billing-events",
+              "time": 1780315000
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
