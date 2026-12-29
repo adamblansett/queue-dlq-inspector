@@ -106,7 +106,7 @@ describe('queue-dlq-inspector CLI', () => {
 
     const versionIo = createMemoryIo();
     expect(runCli(['--version'], versionIo.io)).toBe(0);
-    expect(versionIo.stdoutLines[0]).toBe('0.1.0');
+    expect(versionIo.stdoutLines[0]).toBe('0.2.0');
 
     const errorIo = createMemoryIo();
     expect(runCli(['simulate', '--concurrency', '10'], errorIo.io)).toBe(1);

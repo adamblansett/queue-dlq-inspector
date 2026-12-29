@@ -1,6 +1,6 @@
 {
   "name": "@adamblansett/queue-dlq-inspector",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Zero-dependency CLI and TypeScript library for inspecting AWS SQS, RabbitMQ, Redis Streams, and Apache Kafka dead-letter queues, clustering poison messages, planning rate-capped safe replays, and simulating retry storms.",
   "type": "module",
   "license": "MIT",
