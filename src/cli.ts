@@ -14,7 +14,7 @@ import {
 } from './analyzers/retry-simulator.js';
 import type { CliIo, OutputFormat, RetryStrategy } from './types.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 const HELP_TEXT = `queue-dlq-inspector (v${VERSION}) — Broker-agnostic DLQ inspection, poison clustering, safe replay planner & retry-storm simulator
 
