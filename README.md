@@ -2,6 +2,9 @@
 
 Zero-dependency CLI and TypeScript library for inspecting dead-letter queue (DLQ) snapshots from **AWS SQS**, **RabbitMQ**, **Redis Streams**, and **Apache Kafka (DLT)**, clustering deterministic poison messages, generating rate-capped safe replay plans, and simulating retry-storm amplification.
 
+> **Important DLQ Replay Disclaimer (Prevent Duplicate Side Effects):**
+> `queue-dlq-inspector` is an open-source dead-letter queue inspection and replay-planning tool provided **"as is"**, without warranty of any kind, under the MIT License. Verify destination queues, idempotency handling, and replay rate limits in staging before executing replays to avoid duplicate side effects or unintended traffic spikes.
+
 ---
 
 ## 60-Second Quickstart
