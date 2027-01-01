@@ -4,6 +4,8 @@ Zero-dependency CLI and TypeScript library for inspecting dead-letter queue (DLQ
 
 > **Important DLQ Replay Disclaimer (Prevent Duplicate Side Effects):**
 > `queue-dlq-inspector` is an open-source dead-letter queue inspection and replay-planning tool provided **"as is"**, without warranty of any kind, under the MIT License. Verify destination queues, idempotency handling, and replay rate limits in staging before executing replays to avoid duplicate side effects or unintended traffic spikes.
+> **AI & Automated Output Notice:** AI models and automated tools can make mistakes—outputs may be inaccurate, incomplete, outdated, or hallucinated and do not constitute financial, investment, accounting, tax, legal, or other professional advice. Always verify results independently with a qualified professional before acting or relying on them.
+> **No Liability (Use at Your Own Risk):** Neither the author nor any contributors shall be held liable for any direct, indirect, incidental, consequential, financial, or other damages, losses, penalties, or decisions arising from the use of or reliance on this software or its outputs.
 
 ---
 
